@@ -13,7 +13,9 @@
 
 ## 在线浏览
 
-启用 GitHub Pages 后可直接在线查看；也可以下载 `index.html` 后在浏览器中打开。
+https://frostlinx.github.io/arr-2026-public-track-analysis/
+
+也可以下载 `index.html` 后直接在浏览器中打开。
 
 ## 数据来源
 
