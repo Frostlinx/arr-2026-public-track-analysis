@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="ARR January 2026 review/meta-review 分布、ACL 2026 Main/Findings 与 Track Top-K 估算。" />
+  <title>ARR 2026 分数、录用与 Track 分析</title>
+  <style>
+    :root {
+      --bg:#f3f5f7;--paper:#fff;--ink:#17202b;--muted:#687483;--line:#dfe4ea;
+      --blue:#3159c8;--blue2:#eaf0ff;--green:#168078;--green2:#e9f7f5;
+      --orange:#c66925;--orange2:#fff3e7;--gray:#98a3af;--red:#b6424b;
+    }
+    *{box-sizing:border-box} html{scroll-behavior:smooth}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+    .wrap{max-width:1240px;margin:auto;padding:38px 24px 72px}
+    header{display:grid;grid-template-columns:1fr auto;gap:28px;align-items:end;margin-bottom:24px}
+    h1{margin:0 0 12px;font-size:clamp(30px,5vw,52px);line-height:1.04;letter-spacing:-.045em}
+    h2{margin:0 0 14px;font-size:23px;letter-spacing:-.025em} h3{margin:0 0 8px;font-size:16px}
+    p{margin:0}.lead{max-width:820px;color:var(--muted);font-size:16px}.stamp{text-align:right;color:var(--muted);font-size:12px}
+    nav{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow:auto;padding:10px 0;background:rgba(243,245,247,.94);backdrop-filter:blur(10px)}
+    nav a{white-space:nowrap;color:var(--muted);text-decoration:none;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px}
+    nav a:hover{color:var(--blue);border-color:var(--blue)}
+    section{scroll-margin-top:62px;margin-top:16px}.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px}
+    .grid{display:grid;gap:16px}.metrics{grid-template-columns:repeat(5,1fr)}.two{grid-template-columns:1fr 1fr}.wide{grid-template-columns:1.4fr .8fr}
+    .metric{min-height:112px}.value{display:block;font-size:30px;line-height:1.05;font-weight:780;letter-spacing:-.035em}.label{display:block;margin-top:10px;color:var(--muted);font-size:13px}
+    .metric.hero{background:var(--blue);border-color:var(--blue);color:#fff}.metric.hero .label{color:rgba(255,255,255,.78)}
+    .note{border-left:4px solid var(--blue);background:var(--blue2);color:#263f82;padding:13px 15px;border-radius:0 10px 10px 0;font-size:13px}
+    .warn{border-left-color:var(--orange);background:var(--orange2);color:#75431c}.good{border-left-color:var(--green);background:var(--green2);color:#145f59}
+    .small{font-size:12px;color:var(--muted)}.eyebrow{text-transform:uppercase;letter-spacing:.09em;font-size:11px;font-weight:750;color:var(--blue);margin-bottom:7px}
+    .bar-chart{display:grid;gap:8px;margin-top:14px}.bar-row{display:grid;grid-template-columns:54px 1fr 100px;gap:10px;align-items:center;font-size:12px}
+    .track{height:19px;background:#edf0f3;border-radius:4px;overflow:hidden}.bar{height:100%;min-width:1px;background:var(--blue);border-radius:4px}.bar.meta{background:var(--green)}
+    .num{text-align:right;font-variant-numeric:tabular-nums}.outcomes{display:grid;grid-template-columns:18.9fr 17.8fr 63.3fr;height:46px;border-radius:8px;overflow:hidden;margin:17px 0 11px;color:#fff;font-size:12px;font-weight:750}
+    .outcomes div{display:grid;place-items:center}.main{background:var(--blue)}.find{background:var(--green)}.rest{background:var(--gray)}
+    .findings-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.finding{padding:16px;border-top:3px solid var(--blue);background:#fafbfc;border-radius:4px 4px 10px 10px}.finding strong{display:block;font-size:20px;margin-bottom:5px}
+    table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:10px 11px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+    th:first-child,td:first-child{text-align:left}th{position:sticky;top:0;background:#fafbfc;color:var(--muted);font-weight:700;z-index:1}tbody tr:hover{background:#f7f9fc}
+    .table-wrap{max-height:650px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+    .controls{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin:12px 0}
+    input,select,button{font:inherit;border-radius:8px;padding:9px 11px}input,select{border:1px solid var(--line);background:#fff;color:var(--ink)}input[type=search]{width:min(390px,100%)}
+    button{border:0;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}.pill{display:inline-block;padding:2px 7px;border-radius:999px;background:var(--blue2);color:var(--blue);font-size:11px;font-weight:700}
+    .formula{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#f6f7f9;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:12px}
+    .score-tool{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:13px 0}.score-tool input{width:120px}.result{background:#fafbfc;border:1px solid var(--line);padding:13px;border-radius:9px;font-size:13px}
+    details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:700}.sources a{color:var(--blue);text-decoration:none}.sources li{margin:7px 0}
+    footer{margin-top:28px;color:var(--muted);font-size:12px}
+    .promo{display:flex;justify-content:space-between;align-items:center;gap:18px;margin:0 0 16px;padding:16px 18px;border:1px solid #bdd9d5;border-radius:12px;background:var(--green2);color:#145f59}
+    .promo strong{display:block;margin-bottom:3px}.promo a{flex:0 0 auto;color:#fff;text-decoration:none;background:var(--green);border-radius:8px;padding:9px 14px;font-weight:750}
+    @media(max-width:980px){.metrics{grid-template-columns:repeat(2,1fr)}.two,.wide{grid-template-columns:1fr}.findings-row{grid-template-columns:repeat(2,1fr)}header{grid-template-columns:1fr}.stamp{text-align:left}}
+    @media(max-width:560px){.wrap{padding:24px 13px 50px}.metrics,.findings-row{grid-template-columns:1fr}.card{padding:16px}.bar-row{grid-template-columns:42px 1fr 82px}h1{font-size:34px}}
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">ACL Rolling Review · Public Data Analysis</div>
+      <h1>ARR 2026：分数、录用<br>与 Track Top‑K</h1>
+      <p class="lead">基于 ARR January 2026 官方分布、ACL 2026 proceedings 和最终排期，对 Review / Meta-review、Main / Findings、Oral 以及 32 个 Track 做分层分析。</p>
+    </div>
+    <div class="stamp">公开分享版 · 不含任何具体投稿<br>数据访问：2026-07-17</div>
+  </header>
+
+  <aside class="promo" aria-label="SearchEyes open-source project">
+    <div><strong>支持开源多模态搜索：SearchEyes</strong><span class="small">如果这份公开分析对你有帮助，也欢迎关注 SearchEyes，并在 GitHub 点一个 Star 支持项目。</span></div>
+    <a href="https://github.com/Frostlinx/SearchEyes" target="_blank" rel="noopener noreferrer">⭐ Star SearchEyes</a>
+  </aside>
+
+  <nav>
+    <a href="#summary">核心结论</a><a href="#scores">Review / Meta</a><a href="#acceptance">Main / Findings</a>
+    <a href="#tracks">Track 估算</a><a href="#method">方法与限制</a><a href="#sources">数据源</a>
+  </nav>
+
+  <section id="summary">
+    <div class="grid metrics">
+      <div class="card metric hero"><span class="value">10,518</span><span class="label">ARR Jan 投稿</span></div>
+      <div class="card metric"><span class="value">9,177</span><span class="label">Active / 有评分论文</span></div>
+      <div class="card metric"><span class="value">2.646</span><span class="label">Review 均值</span></div>
+      <div class="card metric"><span class="value">2.795</span><span class="label">Meta-review 均值</span></div>
+      <div class="card metric"><span class="value">21.17%</span><span class="label">ACL Main 中最终 Oral 比例</span></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>适合直接分享的五个结论</h2>
+      <div class="findings-row">
+        <div class="finding"><strong>2.5 是峰值</strong><span class="small">36.58% 的 active papers 落在 Review 2.5 档。</span></div>
+        <div class="finding"><strong>3.5 已很稀缺</strong><span class="small">Review ≥3.5 仅占 10.81%，但不能把 3.5 简写成 Top 1%。</span></div>
+        <div class="finding"><strong>Meta 更宽松</strong><span class="small">Meta ≥3.5 占 23.68%，同样的“3.5”在两套评分中含义不同。</span></div>
+        <div class="finding"><strong>Main ≈ Findings</strong><span class="small">ACL 2026 为 18.90% Main + 17.81% Findings。</span></div>
+        <div class="finding"><strong>Oral 不只看分</strong><span class="small">最终 486 篇 Main Oral；官方强调 topic balance。</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="scores" class="grid two">
+    <div class="card">
+      <h2>Review Score 分布</h2>
+      <p class="small">每篇论文 reviewer overall assessment 的均值，官方四舍五入到 0.5。</p>
+      <div id="reviewChart" class="bar-chart"></div>
+    </div>
+    <div class="card">
+      <h2>Meta-review Score 分布</h2>
+      <p class="small">Meta-review 均值比 Review 高 0.149，且高分档明显更厚。</p>
+      <div id="metaChart" class="bar-chart"></div>
+    </div>
+  </section>
+
+  <section class="grid wide">
+    <div class="card">
+      <h2>同一个分数，在 Review 与 Meta 中并不等价</h2>
+      <div class="table-wrap" style="max-height:440px">
+        <table>
+          <thead><tr><th>分数档</th><th>Review 占比</th><th>Review ≥该档</th><th>Meta 占比</th><th>Meta ≥该档</th></tr></thead>
+          <tbody id="compareRows"></tbody>
+        </table>
+      </div>
+      <div class="note good" style="margin-top:14px">例如 3.5：Review 侧达到或高于该档的是 10.81%，Meta 侧则是 23.68%。因此讨论分数时必须说明评分类型。</div>
+    </div>
+    <div class="card">
+      <h2>分数 → percentile 区间</h2>
+      <p class="small">大量论文并列在同一 0.5 档，公开数据无法给唯一百分位。</p>
+      <div class="score-tool"><input id="scoreInput" type="number" min="1" max="5" step=".01" value="3.0"><button id="scoreButton">计算</button></div>
+      <div id="scoreResult" class="result"></div>
+      <div class="note warn" style="margin-top:14px">“Top 百分位”应报告为严格高于至达到或高于之间的区间，而不是只取更好看的左端点。</div>
+    </div>
+  </section>
+
+  <section id="acceptance" class="card">
+    <h2>ACL 2026：Main、Findings 与最终展示方式</h2>
+    <p class="small">录用率覆盖 October 2025 与 January 2026 等 commitment 来源，不是 January batch 的单独决策率。</p>
+    <div class="outcomes"><div class="main">Main 18.90%</div><div class="find">Findings 17.81%</div><div class="rest">未录用 / 其他 63.29%</div></div>
+    <div class="grid metrics" style="margin-top:15px">
+      <div class="metric"><span class="value">12,148</span><span class="label">Unique submissions</span></div>
+      <div class="metric"><span class="value">2,296</span><span class="label">Main</span></div>
+      <div class="metric"><span class="value">2,163</span><span class="label">Findings</span></div>
+      <div class="metric"><span class="value">486</span><span class="label">最终 Main Oral</span></div>
+      <div class="metric"><span class="value">872 / 933 / 5</span><span class="label">Main Poster / Virtual / TBA</span></div>
+    </div>
+    <div class="note" style="margin-top:14px">Proceedings 中的 504 个研究 Oral = 486 篇 Main + 18 篇 CL/TACL journal papers。直接计算 504 / 2,296 会把 journal papers 混入 Main。</div>
+  </section>
+
+  <section id="tracks" class="card">
+    <div class="eyebrow">Experimental estimate</div>
+    <h2>32 个 Track：Main / Findings / Oral / Top‑K</h2>
+    <p class="small">Oral 为最终排期的精确值；Main/Findings 是标题与摘要分类估计；Top‑K 是把全局分数分布应用于估计 Track 规模后的基线，不是官方排名。</p>
+    <div class="controls">
+      <input id="trackSearch" type="search" placeholder="搜索 Track：Code、Agent、Safety…">
+      <select id="trackSort" aria-label="排序">
+        <option value="accepted">按 Main+Findings 估计数</option>
+        <option value="mainShare">按 Main 占已录用比例</option>
+        <option value="oralRate">按 Oral / Main</option>
+        <option value="top35">按预计 Review ≥3.5</option>
+        <option value="name">按名称</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Track</th><th>Main 估计</th><th>Findings 估计</th><th>Main 占已录用</th><th>Oral 精确</th><th>Oral / Main</th><th>预计 Active</th><th>预计 ≥3.5</th><th>预计 ≥4.0</th></tr>
+        </thead>
+        <tbody id="trackRows"></tbody>
+      </table>
+    </div>
+    <div class="grid two" style="margin-top:14px">
+      <div class="note warn"><strong>不要把 Main 占已录用比例叫作接收率。</strong>公开数据没有每个 Track 的投稿分母；这里只能比较分类后的 Main 与 Findings 构成。</div>
+      <div class="note"><strong>Top‑K 的定义：</strong>预计 Active × 10.81%（Review ≥3.5）和 × 0.76%（Review ≥4.0）。用于量级判断，不用于预测单篇论文。</div>
+    </div>
+  </section>
+
+  <section id="method" class="grid two">
+    <div class="card">
+      <h2>哪些是官方精确值？</h2>
+      <ul>
+        <li>ARR Jan：10,518 投稿、9,177 active、Review / Meta 分箱；</li>
+        <li>ACL：2,296 Main、2,163 Findings；</li>
+        <li>最终排期：486 Main Oral、872 Poster、933 Virtual、5 TBA；</li>
+        <li>每个 Oral Track 的 paper 数。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Track 估计是怎么做的？</h2>
+      <ol>
+        <li>用 486 篇有官方 Oral Track 标签的标题与摘要作为训练样本；</li>
+        <li>将 4,459 篇 Main/Findings 归入 32 个官方 Track；</li>
+        <li>精确 Track 五折交叉验证准确率约 <strong>36.8%</strong>，显著高于随机，但不足以逐篇使用；</li>
+        <li>因此只展示聚合量级，并明确标记“估计”。</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>估计公式与误差来源</h2>
+    <div class="formula">预计 Track Active = 该 Track 估计录用数 ÷ 36.71% × 87.25%<br>预计 Top(≥3.5) = Track Active × 10.81%<br>预计 Top(≥4.0) = Track Active × 0.76%</div>
+    <details open><summary>主要误差</summary><p class="small">Track 文本分类误差；October/January batch 构成差异；不同 Track 的真实接收率并不相同；撤稿与 desk reject 在各 Track 可能不均匀；Review 与 Meta 的逐篇联合分布未公开。</p></details>
+    <details><summary>为什么不直接画“分数 → 接收率”？</summary><p class="small">公开面板只有分数边际分布，没有逐篇决策连接。强行用总体配额给每个分数档分配 Main/Findings，会产生看似精确、实则由假设决定的曲线。</p></details>
+  </section>
+
+  <section id="sources" class="card sources">
+    <h2>数据源</h2>
+    <ol>
+      <li><a href="https://stats.aclrollingreview.org/iterations/2026/january/" target="_blank">ARR January 2026 Dashboard</a>：总体 review/meta-review 分布。</li>
+      <li><a href="https://aclanthology.org/2026.acl-long.0.pdf" target="_blank">ACL 2026 Proceedings Front Matter</a>：投稿、Main、Findings 与 presentation 口径。</li>
+      <li><a href="https://docs.google.com/spreadsheets/d/16ZuzEVhY1BAeZGK9LJskLcvqacy-7YuoAaK1yXoRcFQ/edit" target="_blank">ACL 2026 Final Detailed Schedule</a>：标题、摘要、paper ID、presentation mode 与 Oral Track。</li>
+      <li><a href="https://aclanthology.org/events/acl-2026/" target="_blank">ACL Anthology 2026</a>：最终 Main / Findings 论文数量。</li>
+    </ol>
+  </section>
+  <footer>建议转发时保留“官方值 / 估计值”标记与方法说明。页面不包含任何具体投稿、作者或评审内容。 · <a href="https://github.com/Frostlinx/SearchEyes" target="_blank" rel="noopener noreferrer">支持 SearchEyes 开源项目</a></footer>
+</main>
+
+<script>
+const scores=[
+ {s:1,r:22,m:32,rgt:99.7603,rge:100,mge:100},
+ {s:1.5,r:266,m:229,rgt:96.8617,rge:99.7603,mge:99.6513},
+ {s:2,r:1659,m:1927,rgt:78.7839,rge:96.8617,mge:97.1559},
+ {s:2.5,r:3357,m:2040,rgt:42.2033,rge:78.7839,mge:76.1578},
+ {s:3,r:2881,m:2776,rgt:10.8096,rge:42.2033,mge:53.9283},
+ {s:3.5,r:922,m:1433,rgt:.7628,rge:10.8096,mge:23.6788},
+ {s:4,r:69,m:716,rgt:.0109,rge:.7628,mge:8.0636},
+ {s:4.5,r:1,m:21,rgt:0,rge:.0109,mge:.2615},
+ {s:5,r:0,m:3,rgt:0,rge:0,mge:.0327}
+];
+const total=9177;
+const tracks=[
+["Language Models",245,222,26,52.5,10.6,1110,120,8],
+["LLM Efficiency",191,179,18,51.6,9.4,880,95,7],
+["AI/LLM Agents",178,186,16,48.9,9.0,865,94,7],
+["Resources and Evaluation",187,167,25,52.8,13.4,841,91,6],
+["Safety and Alignment in LLMs",142,148,17,49.0,12.0,689,74,5],
+["Information Extraction and Retrieval",119,114,25,51.1,21.0,554,60,4],
+["Multimodality and Language Grounding to Vision, Robotics and Beyond",103,107,18,49.0,17.5,499,54,4],
+["Natural Language Generation",99,103,18,49.0,18.2,480,52,4],
+["Question Answering",75,84,17,47.2,22.7,378,41,3],
+["Machine Learning for NLP",74,68,18,52.1,24.3,338,37,3],
+["Multilinguality and Language Diversity",90,50,25,64.3,27.8,333,36,3],
+["Speech Processing and Spoken Language Understanding",66,74,18,47.1,27.3,333,36,3],
+["Retrieval-Augmented Language Models",62,77,8,44.6,12.9,330,36,3],
+["Interpretability and Analysis of Models for NLP",62,54,18,53.4,29.0,276,30,2],
+["Code Models",42,68,9,38.2,21.4,261,28,2],
+["Low-resource Methods for NLP",53,53,18,50.0,34.0,252,27,2],
+["Mathematical, Symbolic, Neurosymbolic, and Logical Reasoning",47,46,9,50.5,19.1,221,24,2],
+["Ethics, Bias, and Fairness",50,41,18,54.9,36.0,216,23,2],
+["Computational Social Science, Cultural Analytics, and NLP for Social Good",52,34,17,60.5,32.7,204,22,2],
+["Clinical and Biomedical Applications",38,42,9,47.5,23.7,190,21,1],
+["Dialogue and Interactive Systems",36,38,9,48.6,25.0,176,19,1],
+["Machine Translation",38,34,9,52.8,23.7,171,18,1],
+["Linguistic theories, Cognitive Modeling and Psycholinguistics",46,23,17,66.7,37.0,164,18,1],
+["NLP Applications",43,25,18,63.2,41.9,162,18,1],
+["Human-AI Interaction/Cooperation and Human-Centric NLP",33,34,18,49.3,54.5,159,17,1],
+["Special Theme: Explainability of NLP Models",30,12,17,71.4,56.7,100,11,1],
+["Summarization, Generalizability and Transfer",21,21,9,50.0,42.9,100,11,1],
+["Sentiment Analysis, Stylistic Analysis, and Argument Mining",17,21,9,44.7,52.9,90,10,1],
+["Financial Applications and Time Series",15,18,6,45.5,40.0,78,8,1],
+["Hierarchical Structure Prediction, Syntax, and Parsing & Phonology, Morphology and Word Segmentation",15,8,9,65.2,60.0,55,6,0],
+["Discourse, Pragmatics, and Reasoning",14,6,9,70.0,64.3,48,5,0],
+["Semantics: Lexical, Sentence-level Semantics, Textual Inference and Other areas",13,6,9,68.4,69.2,45,5,0]
+];
+function chart(id,key,klass){
+ const max=Math.max(...scores.map(x=>x[key]));
+ document.getElementById(id).innerHTML=scores.filter(x=>x[key]>0).map(x=>`<div class="bar-row"><span>${x.s.toFixed(1)}</span><div class="track"><div class="bar ${klass}" style="width:${x[key]/max*100}%"></div></div><span class="num">${x[key].toLocaleString()} · ${(x[key]/total*100).toFixed(2)}%</span></div>`).join("");
+}
+function cumulative(key,score){return scores.filter(x=>x.s>=score).reduce((a,x)=>a+x[key],0)/total*100}
+function compare(){
+ document.getElementById("compareRows").innerHTML=scores.map(x=>`<tr><td>${x.s.toFixed(1)}</td><td>${(x.r/total*100).toFixed(2)}%</td><td>${cumulative("r",x.s).toFixed(2)}%</td><td>${(x.m/total*100).toFixed(2)}%</td><td>${cumulative("m",x.s).toFixed(2)}%</td></tr>`).join("");
+}
+function scoreResult(){
+ const raw=Math.max(1,Math.min(5,Number(document.getElementById("scoreInput").value)||1)),bucket=Math.round(raw*2)/2,row=scores.find(x=>x.s===bucket);
+ document.getElementById("scoreResult").innerHTML=`<strong>${raw.toFixed(2)} → ${bucket.toFixed(1)} 档</strong><br>Review percentile：Top ${row.rgt.toFixed(2)}%–${row.rge.toFixed(2)}%<br>Meta 达到或高于该档：${row.mge.toFixed(2)}%<br><span class="small">档内精确位置未公开。</span>`;
+}
+function trackRows(){
+ const q=document.getElementById("trackSearch").value.toLowerCase(),sort=document.getElementById("trackSort").value;
+ const data=tracks.filter(x=>x[0].toLowerCase().includes(q)).slice();
+ const idx={mainShare:4,oralRate:5,top35:7}; 
+ if(sort==="name")data.sort((a,b)=>a[0].localeCompare(b[0]));
+ else if(sort==="accepted")data.sort((a,b)=>(b[1]+b[2])-(a[1]+a[2]));
+ else data.sort((a,b)=>b[idx[sort]]-a[idx[sort]]);
+ document.getElementById("trackRows").innerHTML=data.map(x=>`<tr><td><span class="pill">估计</span> ${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td><td>${x[4].toFixed(1)}%</td><td><strong>${x[3]}</strong></td><td>${x[5].toFixed(1)}%</td><td>${x[6]}</td><td>${x[7]}</td><td>${x[8]}</td></tr>`).join("");
+}
+chart("reviewChart","r","");chart("metaChart","m","meta");compare();scoreResult();trackRows();
+document.getElementById("scoreButton").addEventListener("click",scoreResult);
+document.getElementById("scoreInput").addEventListener("keydown",e=>{if(e.key==="Enter")scoreResult()});
+document.getElementById("trackSearch").addEventListener("input",trackRows);
+document.getElementById("trackSort").addEventListener("change",trackRows);
+</script>
+</body>
+</html>
